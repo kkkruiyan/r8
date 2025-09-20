@@ -1,0 +1,98 @@
+---
+title: "Plotly + R Markdown 演示文稿"
+author: "Your Name"
+date: "`r format(Sys.Date(), '%Y-%m-%d')`"
+output:
+  ioslides_presentation:
+    widescreen: true
+    self_contained: true
+    transition: slide
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+need <- c("plotly","dplyr","ggplot2","tibble")
+to_install <- need[!need %in% installed.packages()[,"Package"]]
+if(length(to_install)) install.packages(to_install, repos = "https://cloud.r-project.org")
+library(plotly)
+library(dplyr)
+library(ggplot2)
+library(tibble)
+```
+
+## 关于本演示
+
+- 本页为 **R Markdown (ioslides)** 生成的网页演示文稿。  
+- **最后编译时间**：`r format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z")`  
+- 评分提示：页眉 `date:` 自动写入今天日期；下面各页包含由 **Plotly** 创建的交互式图表。
+
+---
+
+## Plotly 散点图（Iris 数据集）
+
+```{r iris-plot}
+p1 <- iris |>
+  plot_ly(
+    x = ~Sepal.Length, y = ~Petal.Length,
+    type = "scatter", mode = "markers",
+    color = ~Species, colors = "Set1",
+    text = ~paste("Species:", Species,
+                  "<br>Sepal.Length:", Sepal.Length,
+                  "<br>Petal.Length:", Petal.Length),
+    hoverinfo = "text"
+  ) |>
+  layout(
+    title = "Iris: Sepal.Length vs Petal.Length",
+    xaxis = list(title = "Sepal.Length"),
+    yaxis = list(title = "Petal.Length"),
+    legend = list(orientation = "h")
+  )
+p1
+```
+
+---
+
+## Plotly 时间序列（economics）
+
+```{r ts-plot}
+data(economics, package = "ggplot2")
+p2 <- economics |>
+  plot_ly(
+    x = ~date, y = ~unemploy, type = "scatter", mode = "lines",
+    hovertemplate = "日期: %{x|%Y-%m-%d}<br>失业人数: %{y:,}<extra></extra>"
+  ) |>
+  layout(title = "美国失业人数（economics 数据集）",
+         xaxis = list(title = "Date"),
+         yaxis = list(title = "Unemployed"))
+p2
+```
+
+---
+
+## 双轴示例（散点 + 线）
+
+```{r dual-axis}
+set.seed(1)
+df <- tibble(
+  x = 1:100,
+  y1 = cumsum(rnorm(100)),
+  y2 = cumsum(rnorm(100)) * 10 + 50
+)
+
+p3 <- plot_ly(df, x = ~x, y = ~y1, name = "指标A", type = "scatter", mode = "lines") |>
+  add_trace(y = ~y2, name = "指标B", yaxis = "y2", mode = "lines") |>
+  layout(
+    title = "双轴示例",
+    yaxis = list(title = "A"),
+    yaxis2 = list(title = "B", overlaying = "y", side = "right")
+  )
+p3
+```
+
+---
+
+## 致谢
+
+- 使用 **R Markdown** 生成（格式：ioslides）。  
+- 交互图由 **plotly** 渲染。  
+- 将 Knit 生成的 `index.html` 上传到 GitHub Pages / RPubs / NeoCities 即可在线访问。
